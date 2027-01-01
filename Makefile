@@ -18,6 +18,7 @@ tune:
 evaluate:
 	$(PYTHON) scripts/run_test.py
 	$(PYTHON) scripts/run_statistics.py
+	$(PYTHON) scripts/run_added_checks.py
 
 figures:
 	$(PYTHON) scripts/make_figures.py

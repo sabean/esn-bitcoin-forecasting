@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from esnbtc import data, experiment, features, metrics
+from esnbtc import data, experiment, features, metrics, simulate
 from esnbtc.readout import Gram
 from esnbtc.reservoir import Reservoir
 
@@ -147,6 +147,17 @@ def test_block_bootstrap_detects_a_shift():
 def test_sixty_four_input_sets_contain_the_price():
     assert len(experiment.ALL_SETS) == 64 == len(set(experiment.ALL_SETS))
     assert all(s[0] == 0 for s in experiment.ALL_SETS)
+
+
+def test_random_walk_is_unpredictable_until_high_low_close_are_averaged():
+    bars = simulate.random_walk_bars(100_000, 30, seed=0)
+    assert (bars["Low"] <= bars["Close"]).all() and (bars["Close"] <= bars["High"]).all()
+    typical = (bars["High"] + bars["Low"] + bars["Close"]) / 3
+    rho = {}
+    for name, price in (("close", bars["Close"]), ("typical", typical)):
+        r = features.log_returns(price)[1:]
+        rho[name] = np.corrcoef(r[:-1], r[1:])[0, 1]
+    assert abs(rho["close"]) < 0.02 and rho["typical"] > 0.2
 
 
 def test_fingerprint_changes_only_with_rows_in_range():

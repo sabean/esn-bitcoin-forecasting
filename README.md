@@ -13,7 +13,8 @@ Reduction of the squared error against predicting "no change", one minute ahead,
 
 - Adding more inputs changed the results very little.
 - In 2022 and 2025, the apparent gain with the averaged price comes with the autocorrelation that averaging creates.
-- Linear ridge regression reached about half of the ESN gain in 2019.
+- A simulated random walk shows the same effect: no gain on its closing price, and an apparent gain of 4% to 12% on the average, although there is nothing to predict.
+- Linear ridge regression, on the price input or on the raw returns, reached about half of the ESN gain in 2019.
 
 <img src="figures/price_averaging.png" alt="ESN skill against lag 1 autocorrelation for both price definitions" width="480">
 
@@ -35,7 +36,7 @@ make test
 ```
 make data        # download the Bitstamp data from Kaggle (about 115 MB)
 make tune        # select all settings on 2016, 10 to 20 minutes on 8 processes
-make evaluate    # run the test years 2019, 2022 and 2025, about 10 minutes
+make evaluate    # test years 2019, 2022 and 2025 and the added checks, about 15 minutes
 make figures
 make tables
 ```
@@ -56,6 +57,7 @@ The data is Kaggle [Bitcoin Historical Data](https://www.kaggle.com/datasets/mcz
 | `src/esnbtc/readout.py` | ridge readout from accumulated cross products |
 | `src/esnbtc/metrics.py` | NRMSE, skill, directional accuracy, block bootstrap, Holm correction |
 | `src/esnbtc/experiment.py` | steps shared by the scripts |
+| `src/esnbtc/simulate.py` | random walk bars for the averaging check |
 | `scripts/` | tuning, testing, statistics, figures and tables |
 | `tests/` | unit tests, including one that fails if forecasts are shifted by one step |
 | `configs/` | protocol settings and the settings selected on 2016 |
@@ -68,6 +70,7 @@ The data is Kaggle [Bitcoin Historical Data](https://www.kaggle.com/datasets/mcz
 - Settings are selected on 2016 with blocks in time order, and every input set gets the same random search.
 - The test years were run with the frozen settings. The linear readout is fitted on the first 400,000 minutes of each year and evaluated on the rest.
 - Two hypotheses were fixed before testing and are checked with a paired moving block bootstrap.
+- Autoregression on the raw returns and the random walk were added after the test run.
 
 ## Citation
 

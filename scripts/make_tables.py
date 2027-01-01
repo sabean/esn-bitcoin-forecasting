@@ -8,13 +8,16 @@ from esnbtc import data, experiment as ex
 
 CFG = ex.load_config()
 ROOT = data.ROOT
-OUT = ROOT / "results/tables"
+OUT = ROOT / ("manuscript/generated" if (ROOT / "manuscript").is_dir() else "results/tables")
 FROZEN = json.loads((ROOT / "configs/selected.json").read_text())
 SUMMARY = json.loads((ROOT / "results/test_summary.json").read_text())
 STATS = json.loads((ROOT / "results/statistics.json").read_text())
 EFF = json.loads((ROOT / "results/efficiency.json").read_text())
 AUTO = json.loads((ROOT / "results/test_autocorrelation.json").read_text())
-SCORES = pd.read_csv(ROOT / "results/test_scores.csv")
+SCORES = pd.concat([pd.read_csv(ROOT / "results/test_scores.csv"),
+                    pd.read_csv(ROOT / "results/added_raw_return_scores.csv")], ignore_index=True)
+ADDED = json.loads((ROOT / "results/added_checks.json").read_text())
+WALK = pd.read_csv(ROOT / "results/added_random_walk.csv")
 MEAN = SCORES.groupby(["price", "horizon", "model", "year"])[
     ["nrmse", "skill", "mae", "direction", "skill_traded"]].mean()
 TUNING = pd.read_csv(ROOT / "results/tuning_all.csv.gz")
@@ -39,6 +42,15 @@ MODELS = [
     ("ESN, price and 4 components", "esn|pca|4,1"),
     ("ESN, 4 components only", "esn|pca|4,0"),
 ]
+# added after the test run, marked with a dagger in the tables
+RAW = [(r"Linear, raw returns, 1 lag$^{\dagger}$", "lin1|raw"),
+       (r"Linear, raw returns, 10 lags$^{\dagger}$", "lin10|raw")]
+
+
+def with_raw(models):
+    """Insert the raw return baselines before the first ESN row."""
+    first_esn = next(i for i, (_, model) in enumerate(models) if model.startswith("esn"))
+    return models[:first_esn] + RAW + models[first_esn:]
 
 
 def value(model, year, column, price="close", horizon=1):
@@ -83,7 +95,7 @@ def results_table(name, price, models):
 
 def appendix_table():
     rows = []
-    for label, model in MODELS:
+    for label, model in with_raw(MODELS):
         cells = []
         for year in YEARS:
             cells += [num(1e4 * value(model, year, "mae"), 3), num(100 * value(model, year, "skill_traded"))]
@@ -168,6 +180,20 @@ def posthoc_table():
             ["Inputs & " + " & ".join(f"{s:g}" for s in scalings) + r" \\"], rows)
 
 
+def random_walk_table():
+    rows = []
+    for trades, group in WALK.groupby("trades"):
+        cells = []
+        for price in ("close", "typical"):
+            r = group[group.price == price].iloc[0]
+            cells += [num(r.lag1_autocorrelation, 3), num(100 * r.skill_ar10), num(100 * r.skill_esn)]
+        rows.append(f"{trades} & " + " & ".join(cells) + r" \\")
+    tabular("tab_random_walk.tex", "r" + "rrr" * 2,
+            [r" & \multicolumn{3}{c}{Close} & \multicolumn{3}{c}{(High + Low + Close)/3} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Trades per minute & $\rho_1$ & AR(10) & ESN & $\rho_1$ & AR(10) & ESN \\"], rows)
+
+
 def horizon_table():
     rows = []
     for h in CFG["horizons"]:
@@ -246,6 +272,18 @@ def macros():
     out["esnTrain"] = num(EFF["models"]["ESN, price only"]["train_seconds"], 2)
     out["esnStep"] = num(EFF["models"]["ESN, price only"]["step_microseconds"], 1)
     out["linTrain"] = num(EFF["models"]["Linear, price only, 10 lags"]["train_seconds"], 3)
+    for year in YEARS:
+        out[f"skillRaw{words[year]}"] = num(100 * value("lin1|raw", year, "skill"))
+    versus = ADDED["esn_price_only_against_raw_ar"]["2019_1"]
+    out["rawChange"] = num(100 * abs(versus["mean"]))
+    out["rawLow"] = num(100 * versus["low"])
+    out["rawHigh"] = num(100 * versus["high"])
+    typical, close = WALK[WALK.price == "typical"], WALK[WALK.price == "close"]
+    out["rwRhoMin"] = num(typical.lag1_autocorrelation.min())
+    out["rwRhoMax"] = num(typical.lag1_autocorrelation.max())
+    out["rwSkillMin"] = num(100 * typical.skill_esn.min(), 1)
+    out["rwSkillMax"] = num(100 * typical.skill_esn.max(), 1)
+    out["rwCloseMax"] = num(100 * close[["skill_esn", "skill_ar10"]].abs().to_numpy().max())
     write("numbers.tex", [rf"\newcommand{{\{k}}}{{{v}}}" for k, v in out.items()])
 
 
@@ -253,7 +291,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     data_table()
     settings_table()
-    results_table("tab_results.tex", "close", MODELS)
+    results_table("tab_results.tex", "close", with_raw(MODELS))
     results_table("tab_typical.tex", "typical",
                   [m for m in MODELS if not m[1].startswith("esn|pca") and m[0] != "Training mean"])
     tests_table()
@@ -261,6 +299,7 @@ def main():
     appendix_table()
     posthoc_table()
     horizon_table()
+    random_walk_table()
     macros()
     print((OUT / "numbers.tex").read_text())
 
