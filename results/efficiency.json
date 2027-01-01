@@ -1,0 +1,54 @@
+{
+ "hardware": {
+  "processor": "Apple M2 Pro",
+  "memory_gib": 16,
+  "threads": 1,
+  "python": "3.11.5",
+  "numpy": "2.4.6",
+  "numba": "0.68.1"
+ },
+ "minutes_preprocessed": 535680,
+ "preprocessing_seconds": {
+  "profile_return_volume": 0.010722791994339786,
+  "fft_statistics": 5.640874332995736,
+  "energy": 0.0037672079997719266
+ },
+ "fft_statistics_step_microseconds": 32.80954100046074,
+ "models": {
+  "ESN, price only": {
+   "inputs": 1,
+   "trained_weights": 101,
+   "train_seconds": 0.9525542909977958,
+   "step_microseconds": 7.208616599382367,
+   "model_kib": 81.2578125
+  },
+  "ESN, selected set": {
+   "inputs": 2,
+   "trained_weights": 102,
+   "train_seconds": 0.8739692090020981,
+   "step_microseconds": 7.345866800460499,
+   "model_kib": 82.046875
+  },
+  "ESN, seven inputs": {
+   "inputs": 7,
+   "trained_weights": 107,
+   "train_seconds": 0.874695291997341,
+   "step_microseconds": 7.476608399883844,
+   "model_kib": 85.9921875
+  },
+  "Linear, price only, 10 lags": {
+   "inputs": 1,
+   "trained_weights": 10,
+   "train_seconds": 0.013614457995572593,
+   "step_microseconds": 5.482558399671689,
+   "model_kib": 0.1484375
+  },
+  "Linear, seven inputs, 10 lags": {
+   "inputs": 7,
+   "trained_weights": 70,
+   "train_seconds": 0.06642804199509555,
+   "step_microseconds": 5.532591599330772,
+   "model_kib": 1.0390625
+  }
+ }
+}

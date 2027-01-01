@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it."
+title: "Effects of Input Feature Selection on Bitcoin Price Forecasting Using Echo State Networks"
+authors:
+  - family-names: Bhandari
+    given-names: Sabin
+    orcid: "https://orcid.org/0009-0008-9002-348X"
+version: "1.0.0"
+date-released: "2026-12-31"
+license: MIT
+repository-code: "https://github.com/sabean/esn-bitcoin-forecasting"

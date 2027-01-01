@@ -1,0 +1,32 @@
+{
+  "data_file": "data/raw/bitstamp_kaggle_v827.zip",
+  "data_version": 827,
+  "data_rows": ["2015-12-25", "2026-01-01"],
+  "data_sha256": "8686da11659f888080f8cd554652fc7bc312657dc397a50f70586fc21f3ca2de",
+  "tuning_year": 2016,
+  "test_years": [2019, 2022, 2025],
+  "horizons": [1, 5, 15, 60],
+  "warmup_days": 7,
+  "purge": 60,
+  "window": 1024,
+  "ewma_alpha": 0.7,
+  "train_minutes": 400000,
+  "tuning_blocks": ["2016-01-01", "2016-05-01", "2016-07-01", "2016-09-01", "2016-11-01", "2017-01-01"],
+  "units": 100,
+  "leak": 1.0,
+  "sensitivity_leaks": [0.3, 0.6],
+  "n_configs": 40,
+  "thesis_config": {"spectral_radius": 0.2, "input_scaling": 0.6, "bias_scaling": 0.3},
+  "search": {
+    "spectral_radius": [0.05, 1.2],
+    "input_scaling_log10": [-2.0, 0.30103],
+    "bias_scaling": [0.0, 1.0]
+  },
+  "ridge": [1e-10, 1e-9, 1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0],
+  "search_seed": 7,
+  "tuning_reservoir_seed": 1000,
+  "final_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "linear_lags": [1, 10],
+  "bootstrap": {"blocks": [1440, 10080], "resamples": 2000, "seed": 12345},
+  "workers": 8
+}
